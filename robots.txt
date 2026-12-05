@@ -3,4 +3,4 @@ Allow: /
 Disallow: /account.html
 Disallow: /backend/
 
-Sitemap: https://USERNAME.github.io/kr-realty-shop/sitemap.xml
+Sitemap: https://alexzav332.github.io/krr1-html-css-shop/sitemap.xml

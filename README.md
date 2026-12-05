@@ -2,6 +2,9 @@
 
 Учебный проект: многостраницный HTML/CSS/JS-сайт + небольшой бэкенд на Go.
 
+**Репозиторий:** https://github.com/Alexzav332/krr1-html-css-shop  
+**Сайт:** https://alexzav332.github.io/krr1-html-css-shop/
+
 ## Структура
 
 ```
@@ -41,7 +44,7 @@ API: `GET /api/properties`, `GET /api/properties/{id}`, `POST /api/register`, `P
 - одна `h1` на страницу, логичная иерархия заголовков, хлебные крошки;
 - JSON-LD: `RealEstateAgent` на всех страницах, `Product` на странице объекта;
 - `robots.txt`, `sitemap.xml`, `noindex` для личного кабинета.
-**Перед сдачей** замените `https://USERNAME.github.io/kr-realty-shop/` на адрес своего репозитория во всех HTML, в `sitemap.xml` и `robots.txt` (поиск и замена по проекту).
+Адрес сайта в `canonical`, Open Graph, JSON-LD, `sitemap.xml` и `robots.txt`: https://alexzav332.github.io/krr1-html-css-shop/
 
 ## ПР 14 — адаптация под мобильные
 Mobile-first вёрстка, `meta viewport`, гамбургер-меню до 900 px, сетки `auto-fill`, `srcset`/`sizes` и `<picture>` для изображений, формы в одну колонку на телефоне, таблица «Как мы работаем» превращается в карточки, крупные зоны нажатия (44 px).
