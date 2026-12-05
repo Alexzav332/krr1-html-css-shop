@@ -68,6 +68,7 @@ func (s *Server) routes(mux *http.ServeMux) {
 	})
 	mux.HandleFunc("GET /api/properties", s.listProperties)
 	mux.HandleFunc("GET /api/properties/{id}", s.getProperty)
+	mux.HandleFunc("GET /api/mortgage", s.mortgage)
 	mux.HandleFunc("POST /api/requests", s.createRequest)
 	mux.HandleFunc("POST /api/register", s.register)
 	mux.HandleFunc("POST /api/login", s.login)
@@ -82,7 +83,7 @@ func (s *Server) routes(mux *http.ServeMux) {
 
 func (s *Server) listProperties(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
-	writeJSON(w, http.StatusOK, map[string]any{"properties": s.store.Properties(q.Get("cat"), q.Get("q"))})
+	writeJSON(w, http.StatusOK, map[string]any{"properties": enrichAll(s.store.Properties(q.Get("cat"), q.Get("q")))})
 }
 
 func (s *Server) getProperty(w http.ResponseWriter, r *http.Request) {
@@ -91,7 +92,7 @@ func (s *Server) getProperty(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, "объект не найден")
 		return
 	}
-	writeJSON(w, http.StatusOK, p)
+	writeJSON(w, http.StatusOK, enrich(p))
 }
 
 type credentials struct {

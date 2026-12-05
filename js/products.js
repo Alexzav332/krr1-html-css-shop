@@ -117,20 +117,45 @@
     const details = h('dl', { class: 'calc-list' }, res('Сумма кредита', 'calc-loan'), res('Переплата', 'calc-over'), res('Всего выплатите', 'calc-total'));
     const result = h('div', { class: 'calc-result', 'aria-live': 'polite', 'aria-atomic': 'true' }, monthly, details);
 
-    function update() {
+    const fill = m => {
+      $('#calc-monthly', root).textContent = D.formatPrice(m.monthly);
+      $('#calc-loan', root).textContent = D.formatPrice(m.loan);
+      $('#calc-over', root).textContent = D.formatPrice(m.overpayment);
+      $('#calc-total', root).textContent = D.formatPrice(m.total);
+    };
+    const setSource = txt => { $('#calc-source', root).textContent = txt; };
+    // расчёт в браузере — мгновенный и работает без сервера
+    function calcLocal() {
       const loan = Math.round(p.price * (1 - Number($('#calc-down', root).value) / 100));
       const years = Number($('#calc-term', root).value), n = years * 12, r = Number($('#calc-rate', root).value) / 100 / 12;
       const pay = r === 0 ? loan / n : loan * r / (1 - Math.pow(1 + r, -n));
       const total = pay * n;
-      $('#calc-monthly', root).textContent = D.formatPrice(Math.round(pay));
-      $('#calc-loan', root).textContent = D.formatPrice(loan);
-      $('#calc-over', root).textContent = D.formatPrice(Math.round(total - loan));
-      $('#calc-total', root).textContent = D.formatPrice(Math.round(total));
+      return { monthly: Math.round(pay), loan, overpayment: Math.round(total - loan), total: Math.round(total) };
+    }
+    // если запущен Go-сервер, итоговые цифры берём у него (GET /api/mortgage)
+    let timer, seq = 0;
+    async function fromServer() {
+      await window.KV.ready;
+      if (!window.KV.App.server) { setSource('Расчёт выполнен в браузере.'); return; }
+      const mine = ++seq;
+      const qs = new URLSearchParams({ id: p.id, down: $('#calc-down', root).value, rate: $('#calc-rate', root).value, years: $('#calc-term', root).value });
+      try {
+        const res = await fetch('api/mortgage?' + qs);
+        const m = await res.json();
+        if (mine !== seq) return;           // пришёл устаревший ответ
+        if (!res.ok) throw new Error(m.error);
+        fill(m); setSource('Расчёт выполнен на сервере (Go).');
+      } catch (e) { setSource('Расчёт выполнен в браузере.'); }
+    }
+    function update() {
+      fill(calcLocal());
+      clearTimeout(timer); timer = setTimeout(fromServer, 150);
     }
     const root = h('section', { class: 'panel calc', 'aria-labelledby': 'calc-title' },
       h('h2', { id: 'calc-title', text: 'Ипотечный калькулятор' }),
       h('p', { class: 'muted', text: `Стоимость объекта: ${D.formatPrice(p.price)}. Расчёт ориентировочный — точные условия назовёт банк.` }),
       h('div', { class: 'calc-grid' }, h('div', { class: 'calc-controls' }, down, rate, term), result),
+      h('p', { class: 'hint', id: 'calc-source' }),
       h('div', { class: 'btn-row' }, h('button', { class: 'btn', type: 'button', 'data-open-request': '', 'data-property-id': p.id, 'data-topic': 'Ипотека', text: 'Получить расчёт от менеджера' })));
     root.addEventListener('input', update);
     queueMicrotask(update);
@@ -218,7 +243,7 @@
       row('Тип', D.CATEGORIES[p.category]), row('Район', p.district), row('Адрес', p.address),
       row('Площадь', p.area + ' м²'), row('Комнат', p.rooms === 0 ? 'Студия / свободная планировка' : String(p.rooms)),
       row('Этаж', p.category === 'house' ? 'Этажей: ' + p.floors : p.floor + ' из ' + p.floors),
-      row('Год', String(p.year)), row('Цена за м²', D.formatPrice(D.pricePerSqm(p)))
+      row('Год', String(p.year)), row('Цена за м²', D.formatPrice(p.pricePerSqm || D.pricePerSqm(p)))
     ];
     const gal = buildGallery(p, '(min-width: 900px) 55vw, 100vw', { eager: true });
     const thumbs = h('div', { class: 'g-thumbs', role: 'group', 'aria-label': 'Миниатюры фото' }, galleryOf(p).map((n, i) =>
@@ -234,6 +259,7 @@
           h('h1', { text: p.title }),
           h('p', { class: 'muted', text: `${p.district} · ${p.address}` }),
           h('p', { class: 'product-price' }, D.formatPrice(p.price), p.oldPrice > p.price ? h('span', { class: 'price-old', style: 'font-size:1rem;margin-left:.6rem', text: D.formatPrice(p.oldPrice) }) : null),
+          p.oldPrice > p.price ? h('p', { class: 'savings', text: `Выгода ${D.formatPrice(p.savings || (p.oldPrice - p.price))} (−${p.discount || D.calcDiscount(p.price, p.oldPrice)}%)` }) : null,
           h('p', { text: p.description }),
           h('ul', { class: 'chips', 'aria-label': 'Особенности' }, p.features.map(f => h('li', { text: f }))),
           h('div', { class: 'btn-row' },
