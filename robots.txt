@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /account.html
+Disallow: /backend/
+
+Sitemap: https://USERNAME.github.io/kr-realty-shop/sitemap.xml

@@ -1,0 +1,5 @@
+backend/data/users.json
+backend/data/requests.json
+backend/*.exe
+.DS_Store
+node_modules/
