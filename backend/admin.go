@@ -219,10 +219,6 @@ func validateProperty(p *Property) string {
 	if p.OldPrice < 0 {
 		p.OldPrice = 0
 	}
-	// координаты нужны только парой и в допустимых границах, иначе карта поставит объект в центр района
-	if (p.Lat == 0) != (p.Lng == 0) || p.Lat < -90 || p.Lat > 90 || p.Lng < -180 || p.Lng > 180 {
-		p.Lat, p.Lng = 0, 0
-	}
 	if p.Image == "" {
 		p.Image = "obj-1"
 	}

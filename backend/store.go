@@ -31,8 +31,6 @@ type Property struct {
 	IsHit       bool     `json:"isHit"`
 	Description string   `json:"description"`
 	Features    []string `json:"features"`
-	Lat         float64  `json:"lat,omitempty"` // координаты для карты (необязательны)
-	Lng         float64  `json:"lng,omitempty"`
 }
 
 // User — пользователь личного кабинета.

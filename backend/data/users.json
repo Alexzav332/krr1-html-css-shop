@@ -1,0 +1,19 @@
+[
+  {
+    "name": "Алексей",
+    "email": "zavgorodniy@about.com",
+    "salt": "9bfb60c845afc23e0ef606b4027d15d5",
+    "hash": "8e72489fabb76acbdcf651ae61619fa91ed6e0a5893d0194c698e1ae89972f09",
+    "favorites": [],
+    "createdAt": "0001-01-01T00:00:00Z"
+  },
+  {
+    "name": "Алексей",
+    "email": "admin@kvadrat.ru",
+    "salt": "241323c091aa0af1f160bfd4c757de67",
+    "hash": "64efb39a693577f815443ef3da86e2b429f6137aba39c3adfe60868c6942d9f0",
+    "favorites": [],
+    "role": "admin",
+    "createdAt": "0001-01-01T00:00:00Z"
+  }
+]
